@@ -16,6 +16,7 @@ $stage="$PWD/$build/package"
 New-Item -ItemType Directory -Force "$stage/bin","$stage/bvh","$stage/onnx","$stage/licenses","$stage/include" | Out-Null
 Copy-Item "$build/*.exe","$build/*.dll" "$stage/bin"
 Copy-Item "$build/src/multiview/calib_test.exe" "$stage/bin"
+Copy-Item "$build/bin/*.dll" "$stage/bin"
 Get-ChildItem "$build/_deps" -Recurse -Filter *.dll | Copy-Item -Destination "$stage/bin"
 Copy-Item "$build/onnxruntime_dl/lib/*.dll" "$stage/bin"
 Copy-Item dependencies/opencv/build/x64/vc16/bin/opencv_world4110.dll,dependencies/opencv/build/x64/vc16/bin/opencv_videoio_ffmpeg4110_64.dll "$stage/bin"
@@ -42,7 +43,7 @@ try {
     # Upstream's offline --help returns 1; check output as well as that documented code.
     $PSNativeCommandUseErrorActionPreference=$false
     $help=& "$stage/bin/offline_sam_3dbody_render.exe" --help 2>&1 | Out-String
-    if ($LASTEXITCODE -notin 0,1 -or $help -notmatch 'Usage:') { throw "Staged runtime failed: $help" }
+    if ($LASTEXITCODE -notin 0,1 -or $help -notmatch 'Usage:') { throw "Staged runtime failed (exit $LASTEXITCODE): $help" }
     $PSNativeCommandUseErrorActionPreference=$true
 } finally { $env:PATH=$savedPath }
 python runtime/test_runtime.py "$stage"
