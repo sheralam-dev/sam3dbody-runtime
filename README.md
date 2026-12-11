@@ -1,3 +1,11 @@
+# SAM3DBody runtime for Blender add-ons
+
+This repository packages Windows x64 CPU and CUDA runtimes from SAM3DBody-cpp.
+See **[runtime installation and add-on integration](RUNTIME.md)** and
+**[downloadable releases](https://github.com/sheralam-dev/sam3dbody-runtime/releases)**.
+The upstream documentation follows below; Linux-only viewer commands do not apply
+to the Windows packages.
+
 # SAM3DBody-cpp
 
 Standalone C++ inference engine for **SAM-3D-Body** — zero Python dependency at runtime.

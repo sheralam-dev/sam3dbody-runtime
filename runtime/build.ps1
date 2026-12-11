@@ -2,6 +2,7 @@ param([ValidateSet('cpu','cuda')][string]$Backend='cpu')
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 Set-Location (Split-Path $PSScriptRoot)
+python runtime/test_adapter.py
 New-Item -ItemType Directory -Force dependencies,dist | Out-Null
 if (!(Test-Path dependencies/opencv/build/OpenCVConfig.cmake)) {
     Invoke-WebRequest 'https://github.com/opencv/opencv/releases/download/4.11.0/opencv-4.11.0-windows.exe' -OutFile dependencies/opencv.exe
