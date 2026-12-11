@@ -917,12 +917,12 @@ void interpolate_jitter_pass(std::vector<FrameRecord>& frames,
             // anchor.  These are joint Euler angles where naive linear
             // interpolation is unsafe (wrap / gimbal-lock).  Picking the
             // closer non-jittered frame is a conservative substitute.
-            const auto& near = (t < 0.5f) ? aF : bF;
-            if (cF.body_pose.size() == near.body_pose.size())
-                cF.body_pose = near.body_pose;
-            if (cF.hand_pose.size() == near.hand_pose.size())
-                cF.hand_pose = near.hand_pose;
-            cF.mhr_model_params = near.mhr_model_params;
+            const auto& nearest_frame = (t < 0.5f) ? aF : bF;
+            if (cF.body_pose.size() == nearest_frame.body_pose.size())
+                cF.body_pose = nearest_frame.body_pose;
+            if (cF.hand_pose.size() == nearest_frame.hand_pose.size())
+                cF.hand_pose = nearest_frame.hand_pose;
+            cF.mhr_model_params = nearest_frame.mhr_model_params;
 
             frames[seq[i].first].was_interpolated[seq[i].second] = 1;
             ++n_interpolated;
