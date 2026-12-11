@@ -400,7 +400,7 @@ else()
 endif()
 
 target_compile_options(fast_sam_3dbody PRIVATE
-    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     $<$<CXX_COMPILER_ID:MSVC>:/O2>
 )
 
@@ -412,7 +412,7 @@ add_executable(fast_sam_3dbody_run src/core/main.cpp)
 target_link_libraries(fast_sam_3dbody_run PRIVATE fast_sam_3dbody)
 
 target_compile_options(fast_sam_3dbody_run PRIVATE
-    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     $<$<CXX_COMPILER_ID:MSVC>:/O2>
 )
 
@@ -514,7 +514,7 @@ target_link_libraries(offline_sam_3dbody_render PRIVATE
 )
 
 target_compile_options(offline_sam_3dbody_render PRIVATE
-    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     $<$<CXX_COMPILER_ID:MSVC>:/O2>
 )
 
@@ -558,7 +558,7 @@ if(NOT WIN32 AND EXISTS "${_AMM_SRV_HDR}" AND EXISTS "${_AMM_CLI_HDR}"
         INSTALL_RPATH "${_AMM_DIR}/src/AmmServerlib;${_AMM_DIR}/src/AmmClient"
     )
     target_compile_options(sam_3dbody_net PRIVATE
-        $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+        $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     )
     message(STATUS "AmmarServer found — building sam_3dbody_net (networked client/server)")
 else()
@@ -584,7 +584,7 @@ add_executable(core_test src/core/core_test.cpp)
 target_include_directories(core_test PRIVATE ${OpenCV_INCLUDE_DIRS})
 target_link_libraries(core_test PRIVATE ${OpenCV_LIBS})
 target_compile_options(core_test PRIVATE
-    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-O2 -Wall -Wextra -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>:-O2 -Wall -Wextra -march=native>
 )
 add_test(NAME core_test COMMAND core_test)
 
