@@ -355,6 +355,7 @@ target_link_libraries(fast_sam_3dbody PUBLIC
 
 if(WIN32)
     set_target_properties(fast_sam_3dbody PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    target_compile_options(fast_sam_3dbody PRIVATE "/FI${CMAKE_CURRENT_SOURCE_DIR}/src/core/windows_compat.h")
     target_compile_definitions(fast_sam_3dbody PUBLIC NOMINMAX _CRT_SECURE_NO_WARNINGS)
     # M_PI and friends are not defined by default in the MSVC <cmath>.
     target_compile_definitions(fast_sam_3dbody PUBLIC _USE_MATH_DEFINES)
