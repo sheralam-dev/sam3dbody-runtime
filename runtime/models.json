@@ -1,5 +1,5 @@
 {
-  "base_url": "https://huggingface.co/AmmarkoV/SAM3DBody-cpp-onnx-models/resolve/main",
+  "base_url": "https://huggingface.co/AmmarkoV/SAM3DBody-cpp-onnx-models/resolve/a65660aece130b86a154fc2850eb1ed08856d8af",
   "files": [
     {
       "name": "yolo.onnx",

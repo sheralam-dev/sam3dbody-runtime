@@ -17,7 +17,7 @@ New-Item -ItemType Directory -Force "$stage/bin","$stage/bvh","$stage/onnx","$st
 Copy-Item "$build/*.exe","$build/*.dll" "$stage/bin"
 Get-ChildItem "$build/_deps" -Recurse -Filter *.dll | Copy-Item -Destination "$stage/bin"
 Copy-Item "$build/onnxruntime_dl/lib/*.dll" "$stage/bin"
-Copy-Item dependencies/opencv/build/x64/vc16/bin/*.dll "$stage/bin"
+Copy-Item dependencies/opencv/build/x64/vc16/bin/opencv_world4110.dll,dependencies/opencv/build/x64/vc16/bin/opencv_videoio_ffmpeg4110_64.dll "$stage/bin"
 # App-local MSVC runtime: users need no compiler or Visual Studio install.
 $crt=Get-ChildItem "$env:VCToolsRedistDir/x64" -Directory -Filter '*.CRT' | Select-Object -First 1
 if (!$crt) { throw 'MSVC redistributable CRT directory not found' }
