@@ -61,8 +61,14 @@
 #include <fstream>    // resolve_backbone_defaults(): probe for backbone_fp16.onnx
 #include <string>
 #include <vector>     // ensure_models(): sentinel file list
+#ifndef _WIN32
 #include <glob.h>     // resolve_detector_defaults(): find libreyolo*.onnx in onnx_dir
 #include <unistd.h>   // ensure_trt_models(): readlink("/proc/self/exe") to locate setup_trt.sh
+
+#else
+#include <windows.h>
+#include <algorithm>
+#endif
 
 #include "fast_sam_3dbody.h"  // for fsb::PipelineConfig
 
@@ -404,7 +410,13 @@ inline void ensure_models(CommonConfig& c, bool refined_pose = false)
     std::string exe_dir;
     {
         char buf[4096];
+        #ifdef _WIN32
+        auto n = GetModuleFileNameA(nullptr, buf, sizeof(buf) - 1);
+        if (n >= sizeof(buf) - 1) n = 0;
+        std::replace(buf, buf + n, '\\', '/');
+#else
         ssize_t n = ::readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+#endif
         if (n > 0) {
             buf[n] = '\0';
             std::string exe(buf);
@@ -495,6 +507,17 @@ inline void resolve_detector_defaults(CommonConfig& c)
     if (c.detector == "auto") {
         // Prefer a LibreYOLO model on disk when the user hasn't pinned --yolo.
         if (!c.yolo_path_set) {
+#ifdef _WIN32
+            std::vector<std::string> matches;
+            std::error_code ec;
+            for (const auto& entry : std::filesystem::directory_iterator(c.onnx_dir, ec)) {
+                const auto name = entry.path().filename().string();
+                if (name.rfind("libreyolo", 0) == 0 && entry.path().extension() == ".onnx")
+                    matches.push_back(entry.path().string());
+            }
+            std::sort(matches.begin(), matches.end());
+            if (!matches.empty()) c.yolo_path = matches.front();
+#else
             std::string pattern = c.onnx_dir + "/libreyolo*.onnx";
             glob_t g{};
             if (glob(pattern.c_str(), 0, nullptr, &g) == 0 && g.gl_pathc > 0) {
@@ -504,6 +527,7 @@ inline void resolve_detector_defaults(CommonConfig& c)
                     "preferring it over yolo-pose\n", c.yolo_path.c_str());
             }
             globfree(&g);
+#endif
         }
         c.detector = path_looks_like_libreyolo(c.yolo_path) ? "libreyolo"
                                                             : "yolo-pose";
@@ -548,7 +572,13 @@ inline void ensure_trt_models(const CommonConfig& c)
     std::string script;
     {
         char buf[4096];
+        #ifdef _WIN32
+        auto n = GetModuleFileNameA(nullptr, buf, sizeof(buf) - 1);
+        if (n >= sizeof(buf) - 1) n = 0;
+        std::replace(buf, buf + n, '\\', '/');
+#else
         ssize_t n = ::readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+#endif
         if (n > 0) {
             buf[n] = '\0';
             std::string exe(buf);

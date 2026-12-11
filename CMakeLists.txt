@@ -118,6 +118,7 @@ option(SAM3D_TENSORRT
 # ---------------------------------------------------------------------------
 # CUDA  (optional – enables ONNX Runtime CUDA EP and ggml CUDA backend)
 # ---------------------------------------------------------------------------
+option(SAM3D_ORT_CUDA "Use prebuilt CUDA ONNX Runtime without compiling CUDA kernels" OFF)
 find_package(CUDAToolkit QUIET)
 # CUDAToolkit can report FOUND on just the runtime libs while nvcc is missing
 # from PATH; enable_language(CUDA) would then hard-error with "No
@@ -156,8 +157,8 @@ include(FetchContent)
 FetchContent_Declare(
     ggml
     GIT_REPOSITORY https://github.com/ggml-org/ggml.git
-    GIT_TAG        master
-    GIT_SHALLOW    TRUE
+    GIT_TAG        4b326040f9303c302abf1ab9703261be2286b167
+    GIT_SHALLOW    FALSE
     GIT_PROGRESS   TRUE
 )
 set(GGML_BUILD_TESTS    OFF CACHE BOOL "" FORCE)
@@ -208,7 +209,7 @@ if(NOT DEFINED ONNX_RUNTIME_DIR OR ONNX_RUNTIME_DIR STREQUAL "")
         if(ONNX_RUNTIME_DIR STREQUAL "" OR NOT DEFINED ONNX_RUNTIME_DIR)
             # Download the pre-built package matching this platform/accelerator.
             set(_ORT_VERSION "1.20.1")
-            if(WITH_CUDA)
+            if(WITH_CUDA OR SAM3D_ORT_CUDA)
                 set(_ORT_SUFFIX "-gpu")
             else()
                 set(_ORT_SUFFIX "")
@@ -252,6 +253,11 @@ if(NOT TARGET onnxruntime::onnxruntime)
         IMPORTED_LOCATION "${ORT_LIB}"
         INTERFACE_INCLUDE_DIRECTORIES "${ORT_INCLUDE_DIRS}"
     )
+    if(WIN32)
+        set_target_properties(onnxruntime::onnxruntime PROPERTIES
+            IMPORTED_IMPLIB "${ORT_LIB}"
+            IMPORTED_LOCATION "${ORT_LIB_DIR}/onnxruntime.dll")
+    endif()
     set(ORT_LIBS onnxruntime::onnxruntime)
     message(STATUS "ONNX Runtime at ${ONNX_RUNTIME_DIR}")
 endif()
@@ -348,6 +354,8 @@ target_link_libraries(fast_sam_3dbody PUBLIC
 )
 
 if(WIN32)
+    set_target_properties(fast_sam_3dbody PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    target_compile_definitions(fast_sam_3dbody PUBLIC NOMINMAX _CRT_SECURE_NO_WARNINGS)
     # M_PI and friends are not defined by default in the MSVC <cmath>.
     target_compile_definitions(fast_sam_3dbody PUBLIC _USE_MATH_DEFINES)
 endif()
@@ -391,7 +399,7 @@ else()
 endif()
 
 target_compile_options(fast_sam_3dbody PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     $<$<CXX_COMPILER_ID:MSVC>:/O2>
 )
 
@@ -403,7 +411,7 @@ add_executable(fast_sam_3dbody_run src/core/main.cpp)
 target_link_libraries(fast_sam_3dbody_run PRIVATE fast_sam_3dbody)
 
 target_compile_options(fast_sam_3dbody_run PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     $<$<CXX_COMPILER_ID:MSVC>:/O2>
 )
 
@@ -505,7 +513,7 @@ target_link_libraries(offline_sam_3dbody_render PRIVATE
 )
 
 target_compile_options(offline_sam_3dbody_render PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     $<$<CXX_COMPILER_ID:MSVC>:/O2>
 )
 
@@ -549,7 +557,7 @@ if(NOT WIN32 AND EXISTS "${_AMM_SRV_HDR}" AND EXISTS "${_AMM_CLI_HDR}"
         INSTALL_RPATH "${_AMM_DIR}/src/AmmServerlib;${_AMM_DIR}/src/AmmClient"
     )
     target_compile_options(sam_3dbody_net PRIVATE
-        $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
+        $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -O3 -march=native>
     )
     message(STATUS "AmmarServer found — building sam_3dbody_net (networked client/server)")
 else()
@@ -575,7 +583,7 @@ add_executable(core_test src/core/core_test.cpp)
 target_include_directories(core_test PRIVATE ${OpenCV_INCLUDE_DIRS})
 target_link_libraries(core_test PRIVATE ${OpenCV_LIBS})
 target_compile_options(core_test PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-O2 -Wall -Wextra -march=native>
+    $<$<AND:$<NOT:$<BOOL:${WIN32}>>,$<CXX_COMPILER_ID:GNU,Clang>>>:-O2 -Wall -Wextra -march=native>
 )
 add_test(NAME core_test COMMAND core_test)
 

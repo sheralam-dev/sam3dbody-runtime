@@ -13,7 +13,9 @@
 
 #include "fast_sam_3dbody.h"
 #include "preprocess.hpp"
+#ifndef _WIN32
 #include "pthreadWorkerPool.h"
+#endif
 #include "focus.h"
 #include "cffn.h"
 
@@ -426,7 +428,7 @@ struct OrtSession
                 // strictly more actionable than a static assignment list.
                 std::string prefix = "/tmp/ort_profile_" +
                     std::filesystem::path(path).stem().string() + "_";
-                opts.EnableProfiling(prefix.c_str());
+                opts.EnableProfiling(std::filesystem::path(prefix).c_str());
                 profiling_enabled = true;
             }
             try
@@ -483,7 +485,7 @@ struct OrtSession
                 }
                 // EP_CPU: append nothing — the default CPU EP runs.
 
-                session = std::make_unique<Ort::Session>(e, path.c_str(), opts);
+                session = std::make_unique<Ort::Session>(e, std::filesystem::path(path).c_str(), opts);
                 if (ep == EP_CPU && cuda)
                     fprintf(stderr, "[ORT] WARNING: '%s' running on CPU (GPU EPs unavailable)\n",
                             path.c_str());
@@ -1636,7 +1638,9 @@ struct Pipeline::Impl
         bool                   filled = false;
     };
 
+    #ifndef _WIN32
     struct workerPool         pipe_pool{};
+#endif
     bool                      pipe_started = false;
     std::vector<PipelineSlot> pipe_bank[2];  // one filled by us, one owned by the pool
     int                       pipe_fill_bank = 0;   // which bank we are filling
@@ -1649,6 +1653,11 @@ struct Pipeline::Impl
 
     bool pipeline_start()
     {
+#ifdef _WIN32
+        if (cfg.pipeline_depth > 1)
+            fprintf(stderr, "[FSB] Windows runtime processes frames sequentially.\n");
+        return false;
+#else
         const int n = cfg.pipeline_depth;
         if (n <= 1 || pipe_started) return false;
 
@@ -1702,13 +1711,16 @@ struct Pipeline::Impl
         printf("[FSB] frame pipeline: %d frames in flight, double buffered "
                "(results lag submission by %d-%d frames)\n", n, n, 2 * n);
         return true;
+#endif
     }
 
     void pipeline_stop()
     {
         if (!pipe_started) return;
         pipeline_harvest();          // never tear the pool down under a live kick
+        #ifndef _WIN32
         threadpoolDestroy(&pipe_pool);
+#endif
         pipe_started = false;
         pipe_bank[0].clear();
         pipe_bank[1].clear();
@@ -1720,6 +1732,7 @@ struct Pipeline::Impl
     // threadID; threadpoolWorkerLoopCondition() exits the thread when the pool
     // is destroyed.  A static member rather than a free function because Impl is
     // private to Pipeline.
+#ifndef _WIN32
     static void* pipeline_worker(void* arg)
     {
         struct threadContext* ctx  = (struct threadContext*)arg;
@@ -1734,6 +1747,7 @@ struct Pipeline::Impl
         return nullptr;
     }
 
+#endif
     // Called on a pool worker.  Slots beyond the fill level are idle, which is
     // how a partial final batch is drained.
     void pipeline_worker_run(int id)
@@ -1750,8 +1764,10 @@ struct Pipeline::Impl
     void pipeline_kick()
     {
         pipe_active = &pipe_bank[pipe_fill_bank];
+        #ifndef _WIN32
         threadpoolMainThreadPrepareWorkForWorkers(&pipe_pool);
         threadpoolMainThreadKickWorkers(&pipe_pool);
+#endif
         pipe_inflight  = true;
         pipe_fill_bank = 1 - pipe_fill_bank;
         pipe_fill      = 0;
@@ -1761,7 +1777,9 @@ struct Pipeline::Impl
     void pipeline_harvest()
     {
         if (!pipe_inflight) return;
+        #ifndef _WIN32
         threadpoolMainThreadWaitForKickedWorkersToFinishTimeoutSeconds(&pipe_pool, 0);
+#endif
         for (auto& s : *pipe_active)
             if (s.filled) { pipe_done.push_back(std::move(s)); s = PipelineSlot{}; }
         pipe_inflight = false;

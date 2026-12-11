@@ -1,0 +1,83 @@
+{
+  "base_url": "https://huggingface.co/AmmarkoV/SAM3DBody-cpp-onnx-models/resolve/main",
+  "files": [
+    {
+      "name": "yolo.onnx",
+      "profile": "shared",
+      "sha256": "3a915ca39bf94c2f7368df028bdaea725dd619f4dc4777954617add106953833",
+      "size": 83974039
+    },
+    {
+      "name": "pipeline.gguf",
+      "profile": "shared",
+      "sha256": "83a7ae4b7898ed4d6162a516f71a9b1ea97e0747b0f5d6902f8f0b19f3d471a2",
+      "size": 5275040
+    },
+    {
+      "name": "body_model.lbs",
+      "profile": "shared",
+      "sha256": "9a1a3c27bc22a10d4b1558929c5138cdd0211bd70d933e560e391081ef65920c",
+      "size": 27639256
+    },
+    {
+      "name": "correctives.bin",
+      "profile": "shared",
+      "sha256": "1c538f8a26b73f11c6de3498b2b379ca7c89dfda5d7c79b48df92047638fa22b",
+      "size": 34272396
+    },
+    {
+      "name": "keypoint_mapping.bin",
+      "profile": "shared",
+      "sha256": "8557544394112fec275c8342e2049ded8667a143a04c78fc7231b8bd0f9d559f",
+      "size": 6552
+    },
+    {
+      "name": "body_mesh_uv.bin",
+      "profile": "shared",
+      "sha256": "9e79b3ce92e2f453d36201d5fca8a82d3f2839112925e0aa38bdb9b72a3f6483",
+      "size": 722424
+    },
+    {
+      "name": "backbone.onnx",
+      "profile": "cuda",
+      "sha256": "8d438adedf91621be019d91b8f105a6eb3e3fd7dd4c51fda2ebdaf26a0737557",
+      "size": 1683984524
+    },
+    {
+      "name": "backbone.onnx.data",
+      "profile": "cuda",
+      "sha256": "0cdea908a53851e86fd7a9714d29dae92455cf30c0d83fe97aa6358e97ed6468",
+      "size": 3366780928
+    },
+    {
+      "name": "decoder.onnx",
+      "profile": "cuda",
+      "sha256": "7205833bf26b4dc9b877a0113495a9e0178a9f889fdf3ac785a0a5af5cc6f00f",
+      "size": 97360225
+    },
+    {
+      "name": "backbone_fp32.onnx",
+      "profile": "cpu",
+      "sha256": "9be9d7247020f63cf038b3c1e5b87ba5d75c40b3ab1dc328244a7a0540e51f5b",
+      "size": 722275
+    },
+    {
+      "name": "backbone_fp32.onnx.data",
+      "profile": "cpu",
+      "sha256": "f1ba0ccc5e0b4bb9a1e61521aa66e9be659dfef524630f5935cc2c6d899d1f9f",
+      "size": 3362053184
+    },
+    {
+      "name": "decoder_fp16.onnx",
+      "profile": "cpu",
+      "sha256": "c37e6b7c7328c89d69e67900d734a98ec600ff66c5f0757a434a127b646bf167",
+      "size": 275064
+    },
+    {
+      "name": "decoder_fp16.onnx.data",
+      "profile": "cpu",
+      "sha256": "ceee2cc6313dac633858b4580f072b431d196efcdd6e3edf1e795bbe9eab9418",
+      "size": 97099804
+    }
+  ]
+}
