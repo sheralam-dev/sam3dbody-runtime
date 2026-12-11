@@ -15,6 +15,7 @@ cmake --build $build --target fast_sam_3dbody_run offline_sam_3dbody_render core
 $stage="$PWD/$build/package"
 New-Item -ItemType Directory -Force "$stage/bin","$stage/bvh","$stage/onnx","$stage/licenses","$stage/include" | Out-Null
 Copy-Item "$build/*.exe","$build/*.dll" "$stage/bin"
+Copy-Item "$build/src/multiview/calib_test.exe" "$stage/bin"
 Get-ChildItem "$build/_deps" -Recurse -Filter *.dll | Copy-Item -Destination "$stage/bin"
 Copy-Item "$build/onnxruntime_dl/lib/*.dll" "$stage/bin"
 Copy-Item dependencies/opencv/build/x64/vc16/bin/opencv_world4110.dll,dependencies/opencv/build/x64/vc16/bin/opencv_videoio_ffmpeg4110_64.dll "$stage/bin"
